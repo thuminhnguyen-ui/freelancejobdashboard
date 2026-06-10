@@ -4,140 +4,137 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Freelance Projects Dashboard</title>
-    <!-- Thư viện giao diện Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Thư viện icon Lucide -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./app-config.js"></script>
 </head>
 <body class="min-h-screen bg-slate-50 font-sans text-slate-800 p-6">
     <div class="max-w-7xl mx-auto space-y-6">
-        
-        <!-- Header Section -->
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-800">Freelance Projects Dashboard</h1>
-            <p class="text-slate-500 text-sm mt-1">Theo dõi tiến độ, nhân sự và ngân sách các dự án</p>
-          </div>
-          <button id="add-job-btn" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            Thêm Job Mới
-          </button>
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800">Freelance Projects Dashboard</h1>
+                <p class="mt-1 text-sm text-slate-500">Theo dõi tiến độ, nhân sự và ngân sách các dự án.</p>
+            </div>
+            <div class="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+                <div id="sync-status" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 shadow-sm">
+                    <span id="sync-dot" class="h-2.5 w-2.5 rounded-full bg-slate-300"></span>
+                    <span id="sync-text">Đang khởi tạo dữ liệu...</span>
+                </div>
+                <button id="add-job-btn" class="flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-indigo-700">
+                    <i data-lucide="plus" class="h-4 w-4"></i>
+                    Thêm Job Mới
+                </button>
+            </div>
         </div>
 
-        <!-- Summary Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <!-- Tổng số Job -->
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
-            <div class="bg-indigo-100 p-3 rounded-lg text-indigo-600">
-              <i data-lucide="briefcase" class="w-6 h-6"></i>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
+            <div class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-lg bg-indigo-100 p-3 text-indigo-600">
+                    <i data-lucide="briefcase" class="h-6 w-6"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Tổng số Job</p>
+                    <p id="stat-total" class="text-2xl font-bold text-slate-800">0</p>
+                </div>
             </div>
-            <div>
-              <p class="text-sm text-slate-500 font-medium">Tổng số Job</p>
-              <p id="stat-total" class="text-2xl font-bold text-slate-800">0</p>
-            </div>
-          </div>
-          
-          <!-- Tổng Ngân sách -->
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
-            <div class="bg-emerald-100 p-3 rounded-lg text-emerald-600">
-              <i data-lucide="dollar-sign" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <p class="text-sm text-slate-500 font-medium">Tổng Ngân Sách</p>
-              <p id="stat-budget" class="text-xl font-bold text-slate-800">0 ₫</p>
-            </div>
-          </div>
 
-          <!-- Job Đang chạy -->
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
-            <div class="bg-amber-100 p-3 rounded-lg text-amber-600">
-              <i data-lucide="clock" class="w-6 h-6"></i>
+            <div class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-lg bg-emerald-100 p-3 text-emerald-600">
+                    <i data-lucide="dollar-sign" class="h-6 w-6"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Tổng Ngân Sách</p>
+                    <p id="stat-budget" class="text-xl font-bold text-slate-800">0 ₫</p>
+                </div>
             </div>
-            <div>
-              <p class="text-sm text-slate-500 font-medium">Job Đang Chạy</p>
-              <p id="stat-active" class="text-2xl font-bold text-slate-800">0</p>
-            </div>
-          </div>
 
-          <!-- Open Bidding -->
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
-            <div class="bg-purple-100 p-3 rounded-lg text-purple-600">
-              <i data-lucide="users" class="w-6 h-6"></i>
+            <div class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-lg bg-amber-100 p-3 text-amber-600">
+                    <i data-lucide="clock" class="h-6 w-6"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Job Đang Chạy</p>
+                    <p id="stat-active" class="text-2xl font-bold text-slate-800">0</p>
+                </div>
             </div>
-            <div>
-              <p class="text-sm text-slate-500 font-medium">Open Bidding</p>
-              <p id="stat-open" class="text-2xl font-bold text-slate-800">0</p>
+
+            <div class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-lg bg-purple-100 p-3 text-purple-600">
+                    <i data-lucide="users" class="h-6 w-6"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Open Bidding</p>
+                    <p id="stat-open" class="text-2xl font-bold text-slate-800">0</p>
+                </div>
             </div>
-          </div>
         </div>
 
-        <!-- Action Bar -->
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between gap-4">
-          <div class="relative flex-1 max-w-md">
-            <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
-            <input 
-              type="text" 
-              id="search-input"
-              placeholder="Tìm kiếm theo tên job hoặc người phụ trách..." 
-              class="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-            />
-          </div>
-          <button class="flex items-center gap-2 px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
-            <i data-lucide="filter" class="w-4 h-4"></i>
-            Lọc kết quả
-          </button>
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+                    <input
+                        id="search-input"
+                        type="text"
+                        placeholder="Tìm theo tên job hoặc người phụ trách..."
+                        class="w-full rounded-lg border border-slate-200 py-2 pl-10 pr-4 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                </div>
+                <div class="text-xs text-slate-500">
+                    <span id="storage-mode-label">Chế độ lưu trữ: chưa xác định</span>
+                </div>
+            </div>
         </div>
 
-        <!-- Jobs List -->
-        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider">
-                  <th class="p-4 font-semibold">Tên Dự Án</th>
-                  <th class="p-4 font-semibold">Người Phụ Trách</th>
-                  <th class="p-4 font-semibold">Ngân Sách (Giá)</th>
-                  <th class="p-4 font-semibold">Timeline / Deadline</th>
-                  <th class="p-4 font-semibold">Trạng Thái</th>
-                  <th class="p-4 font-semibold text-center">Tác vụ</th>
-                </tr>
-              </thead>
-              <tbody id="jobs-tbody" class="divide-y divide-slate-200">
-                <!-- Data will be rendered here by JavaScript -->
-              </tbody>
-            </table>
-          </div>
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left">
+                    <thead>
+                        <tr class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+                            <th class="p-4 font-semibold">Tên Dự Án</th>
+                            <th class="p-4 font-semibold">Người Phụ Trách</th>
+                            <th class="p-4 font-semibold">Ngân Sách</th>
+                            <th class="p-4 font-semibold">Timeline / Deadline</th>
+                            <th class="p-4 font-semibold">Trạng Thái</th>
+                            <th class="p-4 text-center font-semibold">Tác Vụ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="jobs-tbody" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
         </div>
 
-        <!-- Modal Thêm Job (Ẩn mặc định) -->
-        <div id="add-job-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div class="bg-white rounded-xl shadow-lg w-full max-w-md overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+        <div id="app-message" class="hidden rounded-xl border px-4 py-3 text-sm"></div>
+
+        <div id="add-job-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+            <div class="w-full max-w-md overflow-hidden rounded-xl bg-white shadow-lg">
+                <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-4">
                     <h3 id="modal-title" class="font-semibold text-slate-800">Thêm Job Mới</h3>
-                    <button id="close-modal-btn" class="text-slate-400 hover:text-slate-600">
-                        <i data-lucide="x" class="w-5 h-5"></i>
+                    <button id="close-modal-btn" class="text-slate-400 transition-colors hover:text-slate-600">
+                        <i data-lucide="x" class="h-5 w-5"></i>
                     </button>
                 </div>
-                <form id="add-job-form" class="p-6 space-y-4">
+                <form id="add-job-form" class="space-y-4 p-6">
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Tên dự án *</label>
-                        <input type="text" id="job-name" required class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Tên dự án *</label>
+                        <input id="job-name" type="text" required class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Người phụ trách (cách nhau bởi dấu phẩy)</label>
-                        <input type="text" id="job-assignees" placeholder="VD: Thư, Hoàng" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Người phụ trách (cách nhau bởi dấu phẩy)</label>
+                        <input id="job-assignees" type="text" placeholder="VD: Thư, Hoàng" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Ngân sách (VNĐ)</label>
-                        <input type="number" id="job-price" placeholder="Để trống nếu chưa chốt" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Ngân sách (VNĐ)</label>
+                        <input id="job-price" type="number" min="0" step="1000" placeholder="Để trống nếu chưa chốt" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Timeline / Deadline *</label>
-                        <input type="text" id="job-timeline" required placeholder="VD: 3 ngày, 15/06/2026..." class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Timeline / Deadline *</label>
+                        <input id="job-timeline" type="text" required placeholder="VD: 3 ngày, 15/06/2026..." class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Trạng thái</label>
-                        <select id="job-status" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Trạng thái</label>
+                        <select id="job-status" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                             <option value="Đang lên kế hoạch">Đang lên kế hoạch</option>
                             <option value="Open Bidding">Open Bidding</option>
                             <option value="Đã giao">Đã giao</option>
@@ -145,271 +142,610 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Ghi chú</label>
-                        <textarea id="job-notes" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Ghi chú</label>
+                        <textarea id="job-notes" rows="3" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
                     </div>
-                    <div class="pt-4 flex justify-end gap-2">
-                        <button type="button" id="cancel-modal-btn" class="px-4 py-2 border border-slate-200 text-slate-600 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors">Hủy</button>
-                        <button type="submit" id="submit-btn" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors">Lưu Job</button>
+                    <div class="flex justify-end gap-2 pt-4">
+                        <button id="cancel-modal-btn" type="button" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50">Hủy</button>
+                        <button id="submit-btn" type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700">Lưu Job</button>
                     </div>
                 </form>
             </div>
         </div>
-
     </div>
 
-    <!-- JavaScript Logic -->
     <script>
-        // Dữ liệu ban đầu mặc định
         const defaultJobs = [
-            { 
-                id: 1, 
-                name: "Program Google trend", 
-                assignees: ["Phùng Hữu Thành"], 
-                price: 900000, 
-                timeline: "Ngày mai (09/06/2026)", 
+            {
+                id: "seed-1",
+                name: "Program Google Trend",
+                assignees: ["Phùng Hữu Thành"],
+                price: 900000,
+                timeline: "Ngày mai (09/06/2026)",
                 status: "Đã giao",
-                notes: ""
+                notes: "",
+                createdAt: "2026-06-08T08:00:00.000Z",
+                updatedAt: "2026-06-08T08:00:00.000Z"
             },
-            { 
-                id: 2, 
-                name: "Program Thuật toán", 
-                assignees: ["Lê Văn Huy Hoàng", "Nguyễn Thư"], 
-                price: null, 
-                timeline: "Propose timeline trong 2 ngày", 
+            {
+                id: "seed-2",
+                name: "Program Thuật Toán",
+                assignees: ["Lê Văn Huy Hoàng", "Nguyễn Thư"],
+                price: null,
+                timeline: "Propose timeline trong 2 ngày",
                 status: "Đang lên kế hoạch",
-                notes: "Cần chốt giá và timeline cụ thể"
+                notes: "Cần chốt giá và timeline cụ thể",
+                createdAt: "2026-06-08T08:30:00.000Z",
+                updatedAt: "2026-06-08T08:30:00.000Z"
             },
-            { 
-                id: 3, 
-                name: "Chiến lược sale watsnews", 
-                assignees: [], 
-                price: 4000000, 
-                timeline: "Mở (Không giới hạn)", 
+            {
+                id: "seed-3",
+                name: "Chiến lược sale Watsnews",
+                assignees: [],
+                price: 4000000,
+                timeline: "Mở (Không giới hạn)",
                 status: "Open Bidding",
-                notes: ""
+                notes: "",
+                createdAt: "2026-06-08T09:00:00.000Z",
+                updatedAt: "2026-06-08T09:00:00.000Z"
             }
         ];
 
-        // Lấy dữ liệu từ LocalStorage (nếu có), nếu không có thì dùng defaultJobs
-        let jobs = JSON.parse(localStorage.getItem('freelanceJobs')) || defaultJobs;
+        const STORAGE_KEY = "freelanceJobs.v2";
+        const LEGACY_STORAGE_KEY = "freelanceJobs";
+        const MIGRATION_KEY = "freelanceJobs.supabaseMigrated";
+        const SUPABASE_TABLE = "jobs";
 
-        // Hàm lưu dữ liệu vào LocalStorage
-        function saveJobs() {
-            localStorage.setItem('freelanceJobs', JSON.stringify(jobs));
+        const appConfig = window.APP_CONFIG || {};
+        const hasSupabaseConfig = Boolean(appConfig.supabaseUrl && appConfig.supabaseAnonKey && window.supabase);
+        const supabaseClient = hasSupabaseConfig
+            ? window.supabase.createClient(appConfig.supabaseUrl, appConfig.supabaseAnonKey)
+            : null;
+
+        let jobs = [];
+        let searchTerm = "";
+        let editingJobId = null;
+        let isSubmitting = false;
+
+        const modal = document.getElementById("add-job-modal");
+        const form = document.getElementById("add-job-form");
+        const modalTitle = document.getElementById("modal-title");
+        const submitBtn = document.getElementById("submit-btn");
+        const messageBox = document.getElementById("app-message");
+        const storageModeLabel = document.getElementById("storage-mode-label");
+        const syncDot = document.getElementById("sync-dot");
+        const syncText = document.getElementById("sync-text");
+
+        function showMessage(text, tone = "info") {
+            const toneMap = {
+                info: "border-slate-200 bg-slate-50 text-slate-700",
+                success: "border-emerald-200 bg-emerald-50 text-emerald-700",
+                error: "border-red-200 bg-red-50 text-red-700",
+                warning: "border-amber-200 bg-amber-50 text-amber-700"
+            };
+
+            messageBox.className = `rounded-xl border px-4 py-3 text-sm ${toneMap[tone] || toneMap.info}`;
+            messageBox.textContent = text;
+            messageBox.classList.remove("hidden");
         }
 
-        let searchTerm = '';
-        let editingJobId = null; // Biến theo dõi job đang được chỉnh sửa
+        function clearMessage() {
+            messageBox.classList.add("hidden");
+            messageBox.textContent = "";
+        }
 
-        // Hàm format tiền tệ VNĐ
+        function setSyncStatus(mode, text) {
+            const dotMap = {
+                idle: "bg-slate-300",
+                syncing: "bg-amber-400",
+                success: "bg-emerald-500",
+                error: "bg-red-500"
+            };
+
+            syncDot.className = `h-2.5 w-2.5 rounded-full ${dotMap[mode] || dotMap.idle}`;
+            syncText.textContent = text;
+        }
+
         function formatCurrency(amount) {
-            if (amount === null || amount === undefined) return "Chưa chốt";
-            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+            if (amount === null || amount === undefined || Number.isNaN(amount)) {
+                return "Chưa chốt";
+            }
+
+            return new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(amount);
         }
 
-        // Lấy màu sắc theo trạng thái
         function getStatusColor(status) {
             switch (status) {
-                case 'Đã giao': return 'bg-blue-100 text-blue-700 border-blue-200';
-                case 'Đang lên kế hoạch': return 'bg-amber-100 text-amber-700 border-amber-200';
-                case 'Open Bidding': return 'bg-purple-100 text-purple-700 border-purple-200';
-                case 'Hoàn thành': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
-                default: return 'bg-gray-100 text-gray-700 border-gray-200';
+                case "Đã giao":
+                    return "bg-blue-100 text-blue-700 border-blue-200";
+                case "Đang lên kế hoạch":
+                    return "bg-amber-100 text-amber-700 border-amber-200";
+                case "Open Bidding":
+                    return "bg-purple-100 text-purple-700 border-purple-200";
+                case "Hoàn thành":
+                    return "bg-emerald-100 text-emerald-700 border-emerald-200";
+                default:
+                    return "bg-slate-100 text-slate-700 border-slate-200";
             }
         }
 
-        // Lấy icon theo trạng thái
         function getStatusIcon(status) {
             switch (status) {
-                case 'Đã giao': return 'check-circle-2';
-                case 'Đang lên kế hoạch': return 'clock';
-                case 'Open Bidding': return 'alert-circle';
-                default: return '';
+                case "Đã giao":
+                    return "check-circle-2";
+                case "Đang lên kế hoạch":
+                    return "clock";
+                case "Open Bidding":
+                    return "alert-circle";
+                case "Hoàn thành":
+                    return "badge-check";
+                default:
+                    return "";
             }
         }
 
-        // Hàm Render giao diện
-        function render() {
-            // Lọc dữ liệu dựa trên ô tìm kiếm
-            const filteredJobs = jobs.filter(job => 
-                job.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                job.assignees.some(a => a.toLowerCase().includes(searchTerm.toLowerCase()))
-            );
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#39;");
+        }
 
-            // Tính toán thống kê
-            const totalBudget = jobs.reduce((sum, job) => sum + (job.price || 0), 0);
-            const activeJobs = jobs.filter(j => j.status !== "Hoàn thành").length;
-            const openBiddings = jobs.filter(j => j.status === "Open Bidding").length;
+        function normalizeJob(job) {
+            return {
+                id: String(job.id || crypto.randomUUID()),
+                name: String(job.name || "").trim(),
+                assignees: Array.isArray(job.assignees)
+                    ? job.assignees.map((item) => String(item).trim()).filter(Boolean)
+                    : [],
+                price: job.price === "" || job.price === undefined || job.price === null ? null : Number(job.price),
+                timeline: String(job.timeline || "").trim(),
+                status: String(job.status || "Đang lên kế hoạch").trim(),
+                notes: String(job.notes || "").trim(),
+                createdAt: job.createdAt || new Date().toISOString(),
+                updatedAt: job.updatedAt || new Date().toISOString()
+            };
+        }
 
-            // Cập nhật thẻ thống kê
-            document.getElementById('stat-total').textContent = jobs.length;
-            document.getElementById('stat-budget').textContent = formatCurrency(totalBudget);
-            document.getElementById('stat-active').textContent = activeJobs;
-            document.getElementById('stat-open').textContent = openBiddings;
+        function sortJobs(list) {
+            return [...list].sort((a, b) => {
+                const timeA = new Date(a.updatedAt || a.createdAt || 0).getTime();
+                const timeB = new Date(b.updatedAt || b.createdAt || 0).getTime();
+                return timeB - timeA;
+            });
+        }
 
-            // Cập nhật bảng
-            const tbody = document.getElementById('jobs-tbody');
-            
-            if (filteredJobs.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-500">Không tìm thấy dự án nào phù hợp.</td></tr>`;
-            } else {
-                tbody.innerHTML = filteredJobs.map(job => {
-                    // HTML cho người phụ trách
-                    const assigneesHtml = job.assignees.length > 0 
-                        ? `<div class="flex flex-wrap gap-1">${job.assignees.map(a => `<span class="inline-flex items-center px-2 py-1 bg-slate-100 text-slate-700 text-xs rounded-md border border-slate-200">@${a}</span>`).join('')}</div>`
-                        : `<span class="text-sm text-slate-400 italic">Chưa có người nhận</span>`;
-                    
-                    // HTML cho giá tiền
-                    const priceHtml = `<span class="font-medium ${job.price ? 'text-slate-800' : 'text-amber-600'}">${formatCurrency(job.price)}</span>`;
-                    
-                    // HTML cho Trạng thái
-                    const iconName = getStatusIcon(job.status);
-                    const iconHtml = iconName ? `<i data-lucide="${iconName}" class="w-4 h-4 mr-1"></i>` : '';
-                    const statusHtml = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border ${getStatusColor(job.status)}">${iconHtml}${job.status}</span>`;
-
-                    return `
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="p-4">
-                                <div class="font-medium text-slate-800">${job.name}</div>
-                                ${job.notes ? `<div class="text-xs text-slate-500 mt-1">${job.notes}</div>` : ''}
-                            </td>
-                            <td class="p-4">${assigneesHtml}</td>
-                            <td class="p-4">${priceHtml}</td>
-                            <td class="p-4">
-                                <div class="flex items-center text-sm text-slate-600">
-                                    <i data-lucide="calendar" class="w-4 h-4 mr-2 text-slate-400"></i>
-                                    ${job.timeline}
-                                </div>
-                            </td>
-                            <td class="p-4">${statusHtml}</td>
-                            <td class="p-4 text-center">
-                                <div class="flex items-center justify-center gap-2">
-                                    <button onclick="openEditModal(${job.id})" class="text-slate-400 hover:text-indigo-600 transition-colors p-1.5 rounded hover:bg-indigo-50" title="Chỉnh sửa">
-                                        <i data-lucide="edit" class="w-4 h-4"></i>
-                                    </button>
-                                    <button onclick="deleteJob(${job.id})" class="text-slate-400 hover:text-red-600 transition-colors p-1.5 rounded hover:bg-red-50" title="Xóa">
-                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
+        function readLocalJobs() {
+            const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+            if (!raw) {
+                return sortJobs(defaultJobs.map(normalizeJob));
             }
 
-            // Kích hoạt lại các icon của Lucide sau khi render DOM mới
+            try {
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) {
+                    throw new Error("Invalid local jobs payload.");
+                }
+                return sortJobs(parsed.map(normalizeJob));
+            } catch (error) {
+                console.error("Cannot parse local jobs:", error);
+                showMessage("Dữ liệu local hiện tại bị lỗi định dạng. App đã quay về dữ liệu mặc định.", "warning");
+                return sortJobs(defaultJobs.map(normalizeJob));
+            }
+        }
+
+        function writeLocalJobs(list) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(sortJobs(list.map(normalizeJob))));
+        }
+
+        async function fetchRemoteJobs() {
+            const { data, error } = await supabaseClient
+                .from(SUPABASE_TABLE)
+                .select("*")
+                .order("updated_at", { ascending: false });
+
+            if (error) {
+                throw error;
+            }
+
+            return sortJobs(
+                (data || []).map((row) => normalizeJob({
+                    id: row.id,
+                    name: row.name,
+                    assignees: row.assignees,
+                    price: row.price,
+                    timeline: row.timeline,
+                    status: row.status,
+                    notes: row.notes,
+                    createdAt: row.created_at,
+                    updatedAt: row.updated_at
+                }))
+            );
+        }
+
+        async function upsertRemoteJob(job) {
+            const payload = {
+                id: job.id,
+                name: job.name,
+                assignees: job.assignees,
+                price: job.price,
+                timeline: job.timeline,
+                status: job.status,
+                notes: job.notes,
+                created_at: job.createdAt,
+                updated_at: job.updatedAt
+            };
+
+            const { error } = await supabaseClient.from(SUPABASE_TABLE).upsert(payload);
+            if (error) {
+                throw error;
+            }
+        }
+
+        async function deleteRemoteJob(id) {
+            const { error } = await supabaseClient.from(SUPABASE_TABLE).delete().eq("id", id);
+            if (error) {
+                throw error;
+            }
+        }
+
+        async function migrateLocalDataToRemote(remoteJobs) {
+            const localJobs = readLocalJobs();
+            const hasUserLocalData = localJobs.length > 0;
+            const alreadyMigrated = localStorage.getItem(MIGRATION_KEY) === "1";
+
+            if (!hasUserLocalData || alreadyMigrated || remoteJobs.length > 0) {
+                return remoteJobs;
+            }
+
+            setSyncStatus("syncing", "Đang migrate dữ liệu local lên cloud...");
+
+            for (const job of localJobs) {
+                await upsertRemoteJob(normalizeJob(job));
+            }
+
+            localStorage.setItem(MIGRATION_KEY, "1");
+            writeLocalJobs(localJobs);
+            setSyncStatus("success", "Đã migrate dữ liệu local lên cloud.");
+            return localJobs;
+        }
+
+        function render() {
+            const filteredJobs = jobs.filter((job) => {
+                const q = searchTerm.trim().toLowerCase();
+                if (!q) {
+                    return true;
+                }
+
+                return job.name.toLowerCase().includes(q) || job.assignees.some((assignee) => assignee.toLowerCase().includes(q));
+            });
+
+            const totalBudget = jobs.reduce((sum, job) => sum + (job.price || 0), 0);
+            const activeJobs = jobs.filter((job) => job.status !== "Hoàn thành").length;
+            const openBiddings = jobs.filter((job) => job.status === "Open Bidding").length;
+
+            document.getElementById("stat-total").textContent = String(jobs.length);
+            document.getElementById("stat-budget").textContent = formatCurrency(totalBudget);
+            document.getElementById("stat-active").textContent = String(activeJobs);
+            document.getElementById("stat-open").textContent = String(openBiddings);
+
+            const tbody = document.getElementById("jobs-tbody");
+
+            if (filteredJobs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-500">Không tìm thấy dự án nào phù hợp.</td></tr>';
+                lucide.createIcons();
+                return;
+            }
+
+            tbody.innerHTML = filteredJobs.map((job) => {
+                const assigneesHtml = job.assignees.length > 0
+                    ? `<div class="flex flex-wrap gap-1">${job.assignees.map((assignee) => `<span class="inline-flex items-center rounded-md border border-slate-200 bg-slate-100 px-2 py-1 text-xs text-slate-700">@${escapeHtml(assignee)}</span>`).join("")}</div>`
+                    : '<span class="text-sm italic text-slate-400">Chưa có người nhận</span>';
+
+                const priceHtml = `<span class="font-medium ${job.price ? "text-slate-800" : "text-amber-600"}">${escapeHtml(formatCurrency(job.price))}</span>`;
+                const iconName = getStatusIcon(job.status);
+                const iconHtml = iconName ? `<i data-lucide="${iconName}" class="mr-1 h-4 w-4"></i>` : "";
+                const statusHtml = `<span class="inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${getStatusColor(job.status)}">${iconHtml}${escapeHtml(job.status)}</span>`;
+
+                return `
+                    <tr class="transition-colors hover:bg-slate-50">
+                        <td class="p-4">
+                            <div class="font-medium text-slate-800">${escapeHtml(job.name)}</div>
+                            ${job.notes ? `<div class="mt-1 text-xs text-slate-500">${escapeHtml(job.notes)}</div>` : ""}
+                        </td>
+                        <td class="p-4">${assigneesHtml}</td>
+                        <td class="p-4">${priceHtml}</td>
+                        <td class="p-4">
+                            <div class="flex items-center text-sm text-slate-600">
+                                <i data-lucide="calendar" class="mr-2 h-4 w-4 text-slate-400"></i>
+                                ${escapeHtml(job.timeline)}
+                            </div>
+                        </td>
+                        <td class="p-4">${statusHtml}</td>
+                        <td class="p-4 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="openEditModal('${escapeHtml(job.id)}')" class="rounded p-1.5 text-slate-400 transition-colors hover:bg-indigo-50 hover:text-indigo-600" title="Chỉnh sửa">
+                                    <i data-lucide="edit" class="h-4 w-4"></i>
+                                </button>
+                                <button onclick="deleteJob('${escapeHtml(job.id)}')" class="rounded p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600" title="Xóa">
+                                    <i data-lucide="trash-2" class="h-4 w-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
             lucide.createIcons();
         }
 
-        // --- LOGIC CHO MODAL THÊM JOB ---
-        const modal = document.getElementById('add-job-modal');
-        const addBtn = document.getElementById('add-job-btn');
-        const closeBtn = document.getElementById('close-modal-btn');
-        const cancelBtn = document.getElementById('cancel-modal-btn');
-        const form = document.getElementById('add-job-form');
-        const modalTitle = document.getElementById('modal-title');
-        const submitBtn = document.getElementById('submit-btn');
-
         function openModal() {
+            clearMessage();
             editingJobId = null;
-            modalTitle.textContent = 'Thêm Job Mới';
-            submitBtn.textContent = 'Lưu Job';
+            modalTitle.textContent = "Thêm Job Mới";
+            submitBtn.textContent = "Lưu Job";
             form.reset();
-            modal.classList.remove('hidden');
-        }
-
-        function openEditModal(id) {
-            const job = jobs.find(j => j.id === id);
-            if (!job) return;
-            
-            editingJobId = id;
-            modalTitle.textContent = 'Chỉnh Sửa Job';
-            submitBtn.textContent = 'Cập nhật';
-
-            // Điền dữ liệu cũ vào form
-            document.getElementById('job-name').value = job.name;
-            document.getElementById('job-assignees').value = job.assignees.join(', ');
-            document.getElementById('job-price').value = job.price !== null ? job.price : '';
-            document.getElementById('job-timeline').value = job.timeline;
-            document.getElementById('job-status').value = job.status;
-            document.getElementById('job-notes').value = job.notes || '';
-
-            modal.classList.remove('hidden');
-        }
-
-        function deleteJob(id) {
-            // Xóa trực tiếp khỏi bảng
-            jobs = jobs.filter(j => j.id !== id);
-            saveJobs();
-            render();
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
         }
 
         function closeModal() {
-            modal.classList.add('hidden');
-            form.reset(); // Xóa trắng form khi đóng
+            form.reset();
             editingJobId = null;
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
         }
 
-        addBtn.addEventListener('click', openModal);
-        closeBtn.addEventListener('click', closeModal);
-        cancelBtn.addEventListener('click', closeModal);
+        function setSubmitState(pending) {
+            isSubmitting = pending;
+            submitBtn.disabled = pending;
+            submitBtn.classList.toggle("opacity-60", pending);
+            submitBtn.textContent = pending
+                ? (editingJobId ? "Đang cập nhật..." : "Đang lưu...")
+                : (editingJobId ? "Cập nhật" : "Lưu Job");
+        }
 
-        // Xử lý khi bấm nút "Lưu Job" / "Cập nhật"
-        form.addEventListener('submit', (e) => {
-            e.preventDefault(); // Ngăn form tải lại trang
-
-            // Lấy dữ liệu người dùng nhập
-            const name = document.getElementById('job-name').value;
-            const assigneesRaw = document.getElementById('job-assignees').value;
-            const priceRaw = document.getElementById('job-price').value;
-            const timeline = document.getElementById('job-timeline').value;
-            const status = document.getElementById('job-status').value;
-            const notes = document.getElementById('job-notes').value;
-
-            // Xử lý chuỗi tên thành mảng (cắt khoảng trắng thừa)
-            const assignees = assigneesRaw 
-                ? assigneesRaw.split(',').map(a => a.trim()).filter(a => a !== '') 
-                : [];
-
-            // Ép kiểu giá tiền (nếu bỏ trống thì tính là null/chưa chốt)
-            const price = priceRaw ? parseInt(priceRaw, 10) : null;
-
-            if (editingJobId) {
-                // Cập nhật job đang có
-                const index = jobs.findIndex(j => j.id === editingJobId);
-                if (index !== -1) {
-                    jobs[index] = { ...jobs[index], name, assignees, price, timeline, status, notes };
+        async function persistJobs(nextJobs, changedJob, deletedId) {
+            if (hasSupabaseConfig) {
+                if (deletedId) {
+                    await deleteRemoteJob(deletedId);
+                } else if (changedJob) {
+                    await upsertRemoteJob(changedJob);
                 }
-            } else {
-                // Tạo object dự án mới
-                const newJob = {
-                    id: Date.now(), // ID ngẫu nhiên không trùng lặp
-                    name: name,
-                    assignees: assignees,
-                    price: price,
-                    timeline: timeline,
-                    status: status,
-                    notes: notes
-                };
-                jobs.push(newJob);
             }
 
-            // Lưu trữ lại và render bảng
-            saveJobs();
+            jobs = sortJobs(nextJobs);
+            writeLocalJobs(jobs);
             render();
-            closeModal();
+        }
+
+        async function initializeApp() {
+            storageModeLabel.textContent = hasSupabaseConfig
+                ? "Chế độ lưu trữ: Supabase cloud + local cache"
+                : "Chế độ lưu trữ: localStorage trên từng trình duyệt";
+
+            if (!hasSupabaseConfig) {
+                jobs = readLocalJobs();
+                writeLocalJobs(jobs);
+                render();
+                setSyncStatus("success", "Đang dùng localStorage. Dữ liệu chỉ tồn tại trên trình duyệt hiện tại.");
+                showMessage("Muốn đồng bộ giữa nhiều trình duyệt hoặc nhiều máy, cần cấu hình Supabase trong file app-config.js.", "warning");
+                return;
+            }
+
+            try {
+                setSyncStatus("syncing", "Đang tải dữ liệu từ cloud...");
+                const remoteJobs = await fetchRemoteJobs();
+                jobs = await migrateLocalDataToRemote(remoteJobs);
+
+                if (jobs !== remoteJobs) {
+                    jobs = sortJobs(jobs);
+                } else {
+                    jobs = sortJobs(remoteJobs);
+                }
+
+                writeLocalJobs(jobs);
+                render();
+                setSyncStatus("success", "Cloud sync đã sẵn sàng.");
+            } catch (error) {
+                console.error("Supabase initialization failed:", error);
+                jobs = readLocalJobs();
+                render();
+                setSyncStatus("error", "Cloud lỗi. App đang fallback sang localStorage.");
+                showMessage(`Không thể kết nối Supabase: ${error.message}`, "error");
+                return;
+            }
+
+            const channel = supabaseClient
+                .channel("jobs-realtime")
+                .on("postgres_changes", { event: "*", schema: "public", table: SUPABASE_TABLE }, async () => {
+                    try {
+                        const latestJobs = await fetchRemoteJobs();
+                        jobs = latestJobs;
+                        writeLocalJobs(jobs);
+                        render();
+                        setSyncStatus("success", "Dữ liệu vừa được đồng bộ từ cloud.");
+                    } catch (error) {
+                        console.error("Realtime refresh failed:", error);
+                        setSyncStatus("error", "Nhận sự kiện sync nhưng tải dữ liệu thất bại.");
+                    }
+                })
+                .subscribe((status) => {
+                    if (status === "SUBSCRIBED") {
+                        setSyncStatus("success", "Cloud sync realtime đang hoạt động.");
+                    }
+                });
+        }
+
+        function openEditModal(id) {
+            const job = jobs.find((item) => item.id === id);
+            if (!job) {
+                return;
+            }
+
+            clearMessage();
+            editingJobId = id;
+            modalTitle.textContent = "Chỉnh Sửa Job";
+            submitBtn.textContent = "Cập nhật";
+            document.getElementById("job-name").value = job.name;
+            document.getElementById("job-assignees").value = job.assignees.join(", ");
+            document.getElementById("job-price").value = job.price ?? "";
+            document.getElementById("job-timeline").value = job.timeline;
+            document.getElementById("job-status").value = job.status;
+            document.getElementById("job-notes").value = job.notes || "";
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        async function deleteJob(id) {
+            const job = jobs.find((item) => item.id === id);
+            if (!job) {
+                return;
+            }
+
+            const confirmed = window.confirm(`Xóa job "${job.name}"?`);
+            if (!confirmed) {
+                return;
+            }
+
+            try {
+                clearMessage();
+                setSyncStatus("syncing", "Đang xóa job...");
+                const nextJobs = jobs.filter((item) => item.id !== id);
+                await persistJobs(nextJobs, null, id);
+                setSyncStatus("success", "Đã xóa job.");
+                showMessage("Đã xóa job thành công.", "success");
+            } catch (error) {
+                console.error("Delete failed:", error);
+                setSyncStatus("error", "Xóa job thất bại.");
+                showMessage(`Không thể xóa job: ${error.message}`, "error");
+            }
+        }
+
+        window.openEditModal = openEditModal;
+        window.deleteJob = deleteJob;
+
+        document.getElementById("add-job-btn").addEventListener("click", openModal);
+        document.getElementById("close-modal-btn").addEventListener("click", closeModal);
+        document.getElementById("cancel-modal-btn").addEventListener("click", closeModal);
+
+        modal.addEventListener("click", (event) => {
+            if (event.target === modal) {
+                closeModal();
+            }
         });
 
-        // Bắt sự kiện tìm kiếm
-        document.getElementById('search-input').addEventListener('input', (e) => {
-            searchTerm = e.target.value;
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !modal.classList.contains("hidden")) {
+                closeModal();
+            }
+        });
+
+        document.getElementById("search-input").addEventListener("input", (event) => {
+            searchTerm = event.target.value || "";
             render();
         });
 
-        // Khởi chạy lần đầu
-        render();
+        window.addEventListener("storage", (event) => {
+            if (event.key !== STORAGE_KEY) {
+                return;
+            }
 
+            jobs = readLocalJobs();
+            render();
+            if (!hasSupabaseConfig) {
+                setSyncStatus("success", "Dữ liệu local vừa được cập nhật từ tab khác.");
+            }
+        });
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (isSubmitting) {
+                return;
+            }
+
+            const name = document.getElementById("job-name").value.trim();
+            const timeline = document.getElementById("job-timeline").value.trim();
+            const assignees = document.getElementById("job-assignees").value
+                .split(",")
+                .map((item) => item.trim())
+                .filter(Boolean);
+            const priceRaw = document.getElementById("job-price").value.trim();
+            const status = document.getElementById("job-status").value.trim();
+            const notes = document.getElementById("job-notes").value.trim();
+
+            if (!name || !timeline) {
+                showMessage("Tên dự án và timeline là bắt buộc.", "warning");
+                return;
+            }
+
+            const price = priceRaw === "" ? null : Number(priceRaw);
+            if (price !== null && (!Number.isFinite(price) || price < 0)) {
+                showMessage("Ngân sách phải là số hợp lệ lớn hơn hoặc bằng 0.", "warning");
+                return;
+            }
+
+            try {
+                clearMessage();
+                setSubmitState(true);
+                setSyncStatus("syncing", editingJobId ? "Đang cập nhật job..." : "Đang lưu job...");
+
+                const now = new Date().toISOString();
+
+                if (editingJobId) {
+                    const existing = jobs.find((job) => job.id === editingJobId);
+                    if (!existing) {
+                        throw new Error("Không tìm thấy job cần cập nhật.");
+                    }
+
+                    const updatedJob = normalizeJob({
+                        ...existing,
+                        name,
+                        assignees,
+                        price,
+                        timeline,
+                        status,
+                        notes,
+                        updatedAt: now
+                    });
+
+                    const nextJobs = jobs.map((job) => job.id === editingJobId ? updatedJob : job);
+                    await persistJobs(nextJobs, updatedJob, null);
+                    setSyncStatus("success", "Đã cập nhật job.");
+                    showMessage("Đã cập nhật job thành công.", "success");
+                } else {
+                    const newJob = normalizeJob({
+                        id: crypto.randomUUID(),
+                        name,
+                        assignees,
+                        price,
+                        timeline,
+                        status,
+                        notes,
+                        createdAt: now,
+                        updatedAt: now
+                    });
+
+                    const nextJobs = [newJob, ...jobs];
+                    await persistJobs(nextJobs, newJob, null);
+                    setSyncStatus("success", "Đã lưu job mới.");
+                    showMessage("Đã thêm job mới thành công.", "success");
+                }
+
+                closeModal();
+            } catch (error) {
+                console.error("Save failed:", error);
+                setSyncStatus("error", "Lưu job thất bại.");
+                showMessage(`Không thể lưu job: ${error.message}`, "error");
+            } finally {
+                setSubmitState(false);
+            }
+        });
+
+        initializeApp();
+        lucide.createIcons();
     </script>
 </body>
 </html>
